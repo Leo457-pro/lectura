@@ -54,6 +54,8 @@
   th{text-align:left;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600}
   td{padding:9px 10px;border-bottom:1px solid #1c2531;vertical-align:top}
   tr:hover td{background:#141c27}
+  a.cl{color:inherit;border-bottom:1px dotted #3f5065;text-decoration:none}
+  a.cl:hover{color:#7dd3fc;border-color:#7dd3fc}
   .mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#a9c1d9}
   .progress-wrap{position:sticky;top:56px;z-index:15;background:rgba(13,17,23,.9);backdrop-filter:blur(10px);
     border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 20px}
@@ -323,9 +325,11 @@
       <li><b>1984</b>: el texto (A-N ORWM1) está reservado; en sala hay la adaptación gráfica de Fido Nesti (DG EUR ORWN), que no cuenta aquí porque no es el texto de Orwell.</li>
       <li><b>El príncipe</b>: las ediciones impresas de Maquiavelo sí están (320.1 M16p…). Se descartan el análisis de la obra, el cómic de Cullen Bunn y el audiolibro.</li>
       <li>Los filtros de título van cruzados con el autor para no colar homónimos ni adaptaciones: por eso una fila “no está” puede tener un libro parecido en el catálogo.</li>
+      <li><b>De dónde salen estos datos:</b> cada vez que abres la página se consulta el catálogo de BibloRed otra vez (no hay copia intermedia nuestra). El sello “Datos de BibloRed al … · hace X min” dice exactamente cuándo se consultó. Toca cualquier título y se abre su búsqueda en el catálogo para que lo compruebes tú mismo.</li>
+      <li><b>El único retraso posible es el de BibloRed:</b> préstamos y devoluciones se registran en el mostrador, así que un libro devuelto hoy puede seguir apareciendo prestado unas horas. Si el sistema dice disponible, está en estantería salvo que alguien lo tenga en la mano.</li>
       <li>Las fechas de meses ya pasados son datos viejos del sistema: el ejemplar está vencido o sin actualizar. Pregunta en el mostrador.</li>
       <li>“Malote” = el ejemplar viene de otra sede hacia Virgilio Barco: todavía no está en estantería.</li>
-      <li>La sincronización consulta ~40 búsquedas al catálogo; puede tardar 20–40 s.</li>
+      <li>La sincronización consulta 40 búsquedas al catálogo; puede tardar 20–40 s.</li>
     </ul>
   </details>
 </section>
@@ -564,9 +568,10 @@ let busy = false;
 async function sync(force){
   if (busy) return;
   const cached = JSON.parse(localStorage.getItem(CACHE) || "null");
-  if (cached) { STATE = cached.data; paint(cached.ts); }
+  if (cached) { STATE = cached.data; paint(cached.ts); }   // se pinta al instante con lo último guardado
   const age = cached ? Date.now() - cached.ts : Infinity;
-  if (!force && age < 6*60*60*1000) return;   // 6 h de validez
+  // siempre revalida al abrir; el caché solo evita consultar dos veces en 2 minutos
+  if (!force && age < 2*60*1000) return;
 
   busy = true;
   const dot = document.getElementById("dot"), txt = document.getElementById("synctxt"), pr = document.getElementById("syncprog");
@@ -601,8 +606,8 @@ async function sync(force){
   localStorage.setItem(CACHE, JSON.stringify({ts, data: results}));
   dot.className = fail ? "dot" : "dot live";
   txt.textContent = fail
-    ? `Sincronizado con ${DATA.length-fail} de ${DATA.length} títulos (hubo fallos de red).`
-    : `Sincronizado con BibloRed · ${((performance.now()-t0)/1000).toFixed(0)} s`;
+    ? `Consultados ${DATA.length-fail} de ${DATA.length} títulos (hubo fallos de red).`
+    : `Datos de BibloRed al ${new Date(ts).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"})} · consultado ahora`;
   pr.textContent = "";
   paint(ts);
 }
@@ -610,6 +615,14 @@ async function sync(force){
 /* ---------- pintura ---------- */
 const hoyNum = () => { const d = new Date(); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); };
 const vencida = s => dnum(s) < hoyNum();
+const desde = ts => {
+  const m = Math.round((Date.now()-ts)/60000);
+  if (m < 1) return "hace segundos";
+  if (m < 60) return `hace ${m} min`;
+  const h = Math.round(m/60);
+  return h < 24 ? `hace ${h} h` : `hace ${Math.round(h/24)} días`;
+};
+const ver = q => `https://catalogo.biblored.gov.co/?q=${encodeURIComponent(q)}&for=LIVRE`;
 
 function chipFor(id){
   const st = STATE[id];
@@ -638,17 +651,17 @@ function paint(ts){
   const none = DATA.filter(d=>!STATE[d.id] || STATE[d.id].s==="none");
 
   document.getElementById("tbDisp").innerHTML = disp.length ? disp.map(d=>`
-      <tr><td>${d.t} — ${d.a}</td><td>${d.c}</td>
+      <tr><td><a class="cl" href="${ver(d.q)}" target="_blank" rel="noopener" title="Comprobar en el catálogo BibloRed">${d.t}</a> — ${d.a}</td><td>${d.c}</td>
       <td class="mono">${(STATE[d.id].topo||[]).join(" · ") || "—"}</td></tr>`).join("")
     : '<tr><td colspan="3" style="color:var(--dim)">Ninguno disponible ahora mismo.</td></tr>';
 
   const rows = [
     ...loan.map((d,i)=>{
       const late = dnum(STATE[d.id].date) < H;
-      return `<tr><td>${i+1}</td><td>${d.t} — ${d.a}</td><td>${d.c}</td>
+      return `<tr><td>${i+1}</td><td><a class="cl" href="${ver(d.q)}" target="_blank" rel="noopener" title="Comprobar en el catálogo BibloRed">${d.t}</a> — ${d.a}</td><td>${d.c}</td>
         <td><span class="chip ${late?"bad":"warn"}">${late?"vencida · ":""}${dfmt(STATE[d.id].date)}</span></td></tr>`;
     }),
-    ...extra.map(d=>`<tr><td>—</td><td>${d.t} — ${d.a}</td><td>${d.c}</td>
+    ...extra.map(d=>`<tr><td>—</td><td><a class="cl" href="${ver(d.q)}" target="_blank" rel="noopener" title="Comprobar en el catálogo BibloRed">${d.t}</a> — ${d.a}</td><td>${d.c}</td>
         <td>${chipFor(d.id)}</td></tr>`)
   ];
   document.getElementById("tbLoan").innerHTML = rows.length ? rows.join("")
@@ -660,7 +673,11 @@ function paint(ts){
 
   const when = ts ? new Date(ts).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}) : "—";
   const txt = document.getElementById("synctxt");
-  if (!busy && ts) txt.textContent = `Sincronizado con BibloRed · ${when}`;
+  if (!busy && ts) txt.textContent = `Datos de BibloRed al ${when} · ${desde(ts)}`;
+  clearInterval(window.__lbl);
+  if (ts) window.__lbl = setInterval(()=>{
+    if (!busy) document.getElementById("synctxt").textContent = `Datos de BibloRed al ${when} · ${desde(ts)}`;
+  }, 60000);
 
   // lista de lectura
   const lista = document.getElementById("lista");
@@ -672,12 +689,15 @@ function paint(ts){
       <input type="checkbox" ${done.includes(o.n)?"checked":""}>
       <div class="num">${o.n}</div>
       <div class="body">
-        <div class="t">${b.t} <span style="font-weight:400;color:var(--dim)">· ${b.a}</span></div>
+        <div class="t"><a class="cl" href="${ver(b.q)}" target="_blank" rel="noopener" title="Comprobar en el catálogo BibloRed">${b.t}</a> <span style="font-weight:400;color:var(--dim)">· ${b.a}</span></div>
         <div class="why">${o.w}</div>
         <div class="where"><span class="tag">${b.c}</span> &nbsp; Virgilio Barco · ${chipFor(o.id)} ${topo?`· <span class="mono">${topo}</span>`:""}</div>
       </div></label>`;
   }).join("");
 
+  lista.querySelectorAll("a.cl").forEach(a=>{
+    a.addEventListener("click", e=>e.stopPropagation());
+  });
   lista.querySelectorAll("input").forEach(inp=>{
     inp.addEventListener("change", e=>{
       const n = +e.target.closest(".item").dataset.n;
