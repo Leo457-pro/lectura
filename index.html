@@ -122,6 +122,28 @@
   @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   .exit{font-size:12px;color:#5f7186;cursor:pointer;background:none;border:0;font-family:inherit;padding:8px 13px;border-radius:999px}
   .exit:hover{color:#f87171;background:#1b2634}
+
+  /* ---- vigía (autocontrol) ---- */
+  .vigia{position:fixed;right:14px;bottom:14px;z-index:60;font-size:12.5px}
+  .vigia-btn{display:flex;align-items:center;gap:8px;background:#101a24;border:1px solid #26313f;color:#c6d6e6;
+    padding:8px 13px;border-radius:999px;cursor:pointer;font:inherit;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .vigia-btn:hover{border-color:#3a4a5e}
+  .vdot{width:9px;height:9px;border-radius:50%;background:#4b5a6d;flex:0 0 auto}
+  .vdot.ok{background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.14)}
+  .vdot.warn{background:#fbbf24}
+  .vdot.bad{background:#f87171}
+  .vigia-panel{position:absolute;right:0;bottom:44px;width:min(390px,86vw);background:#0f1720;border:1px solid #26313f;
+    border-radius:14px;padding:13px 14px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .vhead{font-weight:700;font-size:13px;margin-bottom:3px}
+  .vsub{font-size:11.5px;color:#8ea3b8;margin-bottom:9px}
+  .vlist{max-height:210px;overflow:auto;display:grid;gap:5px}
+  .vrow{font-size:11.5px;color:#a9bbcd;line-height:1.35}
+  .vtime{color:#5f7186;font-family:ui-monospace,Consolas,monospace}
+  .vk{font-size:10px;padding:1px 6px;border-radius:6px;background:#16232f;border:1px solid #26313f;color:#9fb4cb}
+  .vk.fix{color:#5eead4;border-color:#1d4b3d;background:#0f2a22}
+  .vk.warn{color:#fbbf24;border-color:#4a3a12;background:#2a220c}
+  .vfoot{font-size:10.5px;color:#5f7186;margin-top:9px;line-height:1.4}
+  #via{font-size:11.5px;color:#7dd3fc;margin:7px 0 0;line-height:1.4}
 </style>
 </head>
 <body class="locked">
@@ -139,13 +161,14 @@
 
 <header>
   <div class="kicker">Portafolio interactivo · sincronizado con BibloRed</div>
-  <h1>6 reels, <span>37 libros</span> y qué hay en la Virgilio Barco</h1>
+  <h1>17 reels, <span id="h1n">88 libros</span> y qué hay en la Virgilio Barco</h1>
   <p class="sub">Todo lo que salió de los reels, el estado real de cada título en la Biblioteca Virgilio Barco (catálogo BibloRed, filtro de sede) y un orden de lectura razonado. Marca lo que ya leíste: se guarda en tu navegador.</p>
 </header>
 
 <nav><div class="in">
   <a href="#videos">Videos</a>
   <a href="#reels">Libros por reel</a>
+  <a href="#reels-ig">Reels de Instagram</a>
   <a href="#biblioteca">Biblioteca</a>
   <a href="#orden">Orden de lectura</a>
   <a href="#comprar">Comprar</a>
@@ -284,6 +307,13 @@
   </div>
 </section>
 
+<!-- ============ REELS DE INSTAGRAM ============ -->
+<section id="reels-ig">
+  <h2><span class="n">02b</span>Reels de Instagram (diciembre 2026)</h2>
+  <p class="lead">Once reels guardados en el teléfono. El orden es el del video y el título va como aparece en la cubierta; cuando la cubierta no mostraba autor, se dice. El estado en BibloRed se actualiza en la tabla de la sección siguiente, porque son los mismos títulos.</p>
+  <div class="grid" id="gridIG"></div>
+</section>
+
 <!-- ============ BIBLIOTECA ============ -->
 <section id="biblioteca">
   <h2><span class="n">03</span>Qué hay en la Biblioteca Virgilio Barco</h2>
@@ -300,7 +330,7 @@
     <div class="stat"><b id="stDisp">15</b><span>disponibles ahora</span></div>
     <div class="stat"><b id="stLoan">13</b><span>prestados / en tránsito</span></div>
     <div class="stat"><b id="stNone">13</b><span>no están en la sede</span></div>
-    <div class="stat"><b>40</b><span>títulos revisados (37 de reels + 3 pedidos)</span></div>
+    <div class="stat"><b id="stTotal">40</b><span>títulos revisados (37 de reels + 3 pedidos + 47 de Instagram)</span></div>
   </div>
 
   <h3 style="margin:26px 0 8px;font-size:17px">Disponibles hoy <span class="chip ok">en sala</span></h3>
@@ -332,7 +362,7 @@
       <li><b>El único retraso posible es el de BibloRed:</b> préstamos y devoluciones se registran en el mostrador, así que un libro devuelto hoy puede seguir apareciendo prestado unas horas. Si el sistema dice disponible, está en estantería salvo que alguien lo tenga en la mano.</li>
       <li>Las fechas de meses ya pasados son datos viejos del sistema: el ejemplar está vencido o sin actualizar. Pregunta en el mostrador.</li>
       <li>“Malote” = el ejemplar viene de otra sede hacia Virgilio Barco: todavía no está en estantería.</li>
-      <li>La sincronización consulta 40 búsquedas al catálogo; puede tardar 20–40 s.</li>
+      <li>La sincronización consulta una búsqueda por cada título del portafolio (hoy <span id="notaTotal">87</span>); puede tardar 40–90 s.</li>
     </ul>
   </details>
 </section>
@@ -381,6 +411,12 @@
       <tr><td>La dependencia — Sayaka Murata <span class="chip warn">no listado</span></td><td>—</td><td><a href="https://www.buscalibre.com.co/libros/search?q=Sayaka+Murata" target="_blank">Buscar</a> · <a href="https://www.panamericana.com.co/sayaka-murata?_q=sayaka-murata&amp;map=ft" target="_blank">Panamericana</a></td></tr>
     </tbody>
   </table>
+
+  <details style="margin-top:18px">
+    <summary>Los demás que no están: buscar precio en Buscalibre</summary>
+    <p class="lead" style="margin:10px 0 6px;font-size:13px">Los títulos de los reels de Instagram que no aparecen en la tabla de arriba se buscan por título en Buscalibre (no fijé precio porque cambia por edición y disponibilidad).</p>
+    <ul id="extraList" style="font-size:13.5px;line-height:1.7;color:#a9bbcd"></ul>
+  </details>
 </section>
 
 </main>
@@ -389,6 +425,19 @@
   Fuente en vivo: catálogo BibloRed (catalogo.biblored.gov.co), filtro de sede Virgilio Barco. Precios Buscalibre Colombia al 09/12/2026.
   <br>Progreso y última sincronización guardados localmente en este navegador. No se envía nada a ningún servidor propio.
 </footer>
+
+<div class="vigia" id="vigia">
+  <button class="vigia-btn" id="vigiaBtn" aria-expanded="false" aria-controls="vigiaPanel">
+    <span class="vdot" id="vdot"></span><span id="vtxt">Vigía: comprobando…</span>
+  </button>
+  <div class="vigia-panel" id="vigiaPanel" hidden>
+    <div class="vhead">Autocontrol no interactivo</div>
+    <div class="vsub" id="vsum">—</div>
+    <div class="vlist" id="vlist"></div>
+    <p id="via" hidden></p>
+    <div class="vfoot">Revisa la pantalla y los datos, reconfirma una muestra contra BibloRed, corrige lo que cambió y reintenta la sincronización si se cae la red. No es un chat: solo informa y actúa.</div>
+  </div>
+</div>
 
 <script>
 /* ===================== CLAVE DE ACCESO ===================== */
@@ -468,7 +517,91 @@ const DATA = [
 
   {id:"46cartas",   q:"46 cartas estoicas",                       any:["46 carta"],                        none:[], t:"46 cartas estoicas", a:"(antología)", c:"Interior"},
   {id:"deida",      q:"El camino del hombre superior David Deida", any:["hombre superior"],                none:[], t:"El camino del hombre superior", a:"David Deida", c:"Interior"},
-  {id:"goggins",    q:"Nunca terminar David Goggins",             any:["nunca terminar"],                  none:[], t:"Nunca terminar", a:"David Goggins", c:"Interior"}
+  {id:"goggins",    q:"Nunca terminar David Goggins",             any:["nunca terminar"],                  none:[], t:"Nunca terminar", a:"David Goggins", c:"Interior"},
+
+  /* ---------- reels de Instagram (dic. 2026) ---------- */
+  {id:"igio",       q:"Quien eres tu y que haces aqui Jesus Yanes", any:["quien eres tu y que haces"],    none:[], t:"¿Quién eres tú y qué haces aquí?", a:"Jesús Yanes", c:"Metafísica"},
+  {id:"codigopoder", q:"Codigo poder",                            any:["codigo poder"],                    none:[], t:"Código poder", a:"(sin autor en cubierta)", c:"Finanzas"},
+  {id:"controle",   q:"Controle su destino Anthony Robbins",      any:["controle su destino"],             none:[], t:"Controle su destino", a:"Anthony Robbins", c:"Crecimiento"},
+  {id:"cienciafel", q:"La ciencia de la felicidad",               any:["ciencia de la felicidad"],         none:[], t:"La ciencia de la felicidad", a:"(sin autor en cubierta)", c:"Crecimiento"},
+  {id:"pedro",      q:"Pedro y la magia del pensamiento",         any:["pedro y la magia"],                none:[], t:"Pedro y la magia del pensamiento", a:"(sin autor en cubierta)", c:"Metafísica"},
+  {id:"portal11",   q:"Portal 11:11 Florence Scovel Shinn",       any:["portal 11"],                       none:[], t:"Portal 11:11", a:"Florence Scovel Shinn", c:"Metafísica"},
+  {id:"tusordenes", q:"Tus ordenes Neville Goddard",              any:["tus ordenes"],                     none:[], t:"Tus órdenes", a:"Neville Goddard", c:"Metafísica"},
+
+  {id:"deepwork",   q:"Deep Work Cal Newport",                    any:["deep work"],                       none:[], t:"Deep Work", a:"Cal Newport", c:"Productividad"},
+  {id:"12reglas",   q:"12 reglas para vivir Jordan Peterson",     any:["12 reglas"],                       none:[], t:"12 reglas para vivir", a:"Jordan Peterson", c:"Crecimiento"},
+  {id:"cartaseno",  q:"Cartas de un estoico Seneca",              any:["cartas de un estoico","cartas a lucilio"], none:["bilingue"], t:"Cartas de un estoico", a:"Séneca", c:"Estoicismo"},
+  {id:"montecristo",q:"El conde de Montecristo Alejandro Dumas",  any:["conde de montecristo"],            none:["adaptacion","infantil","juvenil"], t:"El conde de Montecristo", a:"Alejandro Dumas", c:"Clásicos"},
+
+  {id:"ganajuego",  q:"Gana el juego del dinero",                 any:["gana el juego"],                   none:[], t:"Gana el juego del dinero", a:"(sin autor en cubierta)", c:"Finanzas"},
+  {id:"psicodinero",q:"La psicologia del dinero Morgan Housel",   any:["psicologia del dinero"],           none:[], t:"La psicología del dinero", a:"Morgan Housel", c:"Finanzas"},
+  {id:"dinerorob",  q:"Dinero domina el juego Tony Robbins",      any:["domina el juego"],                 none:[], t:"Dinero: domina el juego", a:"Tony Robbins", c:"Finanzas"},
+  {id:"mentemill",  q:"Los secretos de la mente millonaria T. Harv Eker", any:["mente millonaria"],        none:[], t:"Los secretos de la mente millonaria", a:"T. Harv Eker", c:"Finanzas"},
+  {id:"ramsey",     q:"La transformacion total de su dinero Dave Ramsey", any:["transformacion total de su dinero"], none:[], t:"La transformación total de su dinero", a:"Dave Ramsey", c:"Finanzas"},
+  {id:"inversor",   q:"El inversor inteligente Benjamin Graham",  any:["inversor inteligente"],            none:[], t:"El inversor inteligente", a:"Benjamin Graham", c:"Finanzas"},
+  {id:"padrerico",  q:"Padre rico padre pobre Robert Kiyosaki",   any:["padre rico"],                      none:[], t:"Padre rico, padre pobre", a:"Robert Kiyosaki", c:"Finanzas"},
+  {id:"millonariop",q:"El millonario de la puerta de al lado Stanley", any:["millonario de la puerta"],    none:[], t:"El millonario de la puerta de al lado", a:"Thomas J. Stanley", c:"Finanzas"},
+  {id:"piensyhagase",q:"Piense y hagase rico Napoleon Hill",      any:["piense y hagase rico"],            none:[], t:"Piense y hágase rico", a:"Napoleon Hill", c:"Finanzas"},
+
+  {id:"subconsciente",q:"El poder de tu mente subconsciente Joseph Murphy", any:["mente subconsciente"],    none:[], t:"El poder de tu mente subconsciente", a:"Joseph Murphy", c:"Metafísica"},
+  {id:"juegoganar", q:"El juego de ganar dinero P. T. Barnum",    any:["juego de ganar dinero"],           none:[], t:"El juego de ganar dinero", a:"P. T. Barnum", c:"Finanzas"},
+  {id:"lounico",    q:"Lo unico Gary Keller",                     any:["lo unico"],                        none:["pequeno cerdo","cerdito","hijo unico"], t:"Lo único", a:"Gary Keller y Jay Papasan", c:"Productividad"},
+  {id:"hasnacido",  q:"Has nacido para esto Ryan Holiday",        any:["has nacido para esto"],            none:[], t:"Has nacido para esto", a:"George Raveling y Ryan Holiday", c:"Crecimiento"},
+
+  {id:"androides",  q:"Suenan los androides con ovejas electricas Philip Dick", any:["suenan los androides","blade runner"], none:[], t:"¿Sueñan los androides con ovejas eléctricas?", a:"Philip K. Dick", c:"Distopía"},
+  {id:"ceguera",    q:"Ensayo sobre la ceguera Saramago",         any:["ensayo sobre la ceguera"],         none:[], t:"Ensayo sobre la ceguera", a:"José Saramago", c:"Distopía"},
+  {id:"ultimascosas",q:"El pais de las ultimas cosas Paul Auster", any:["pais de las ultimas cosas"],      none:[], t:"El país de las últimas cosas", a:"Paul Auster", c:"Distopía"},
+  {id:"nuncaaband", q:"Nunca me abandones Kazuo Ishiguro",        any:["nunca me abandones"],              none:[], t:"Nunca me abandones", a:"Kazuo Ishiguro", c:"Distopía"},
+  {id:"sinsonte",   q:"Sinsonte Walter Tevis",                    any:["sinsonte"],                        none:[], t:"Sinsonte", a:"Walter Tevis", c:"Distopía"},
+
+  {id:"ninodesastre",q:"El nino que dejo de ser un desastre",     any:["dejo de ser un desastre"],         none:[], t:"El niño que dejó de ser un desastre", a:"(sin autor en cubierta)", c:"Productividad"},
+  {id:"pychyl",     q:"La solucion a la procrastinacion Timothy Pychyl", any:["solucion a la procrastinacion"], none:[], t:"La solución a la procrastinación", a:"Timothy A. Pychyl", c:"Productividad"},
+  {id:"ganatiempo", q:"Gana tiempo gana vida Gema Garcia",        any:["gana tiempo"],                     none:[], t:"Gana tiempo, gana vida", a:"Gema García", c:"Productividad"},
+  {id:"hyperfocus", q:"Hyperfocus Chris Bailey",                  any:["hyperfocus"],                      none:[], t:"Hyperfocus", a:"Chris Bailey", c:"Productividad"},
+
+  {id:"siddhartha", q:"Siddhartha Hermann Hesse",                 any:["siddhartha"],                      none:["analisis"], t:"Siddhartha", a:"Hermann Hesse", c:"Espiritual"},
+  {id:"oshomuerte", q:"Dialogos con el senor de la muerte Osho",  any:["senor de la muerte"],              none:[], t:"Diálogos con el Señor de la Muerte", a:"Osho", c:"Espiritual"},
+  {id:"hombrecero", q:"El hombre cero David Deida",               any:["hombre cero"],                     none:[], t:"El hombre cero", a:"David Deida", c:"Espiritual"},
+  {id:"yogui",      q:"Autobiografia de un yogui Yogananda",      any:["autobiografia de un yogui"],       none:[], t:"Autobiografía de un yogui", a:"Paramahansa Yogananda", c:"Espiritual"},
+  {id:"bodisatva",  q:"La practica del bodisatva Shantideva",     any:["practica del bodisatva"],          none:[], t:"La práctica del bodisatva", a:"Shantideva", c:"Espiritual"},
+  {id:"weiss",      q:"Muchas vidas muchos maestros Brian Weiss", any:["muchas vidas"],                    none:[], t:"Muchas vidas, muchos maestros", a:"Brian Weiss", c:"Espiritual"},
+  {id:"sentirsoltar",q:"Sentir soltar sanar",                     any:["sentir, soltar","sentir soltar"],  none:[], t:"Sentir, soltar, sanar", a:"(sin autor en cubierta)", c:"Espiritual"},
+  {id:"bhagavad",   q:"Bhagavad Gita",                            any:["bhagavad"],                        none:["infantil","juvenil"], t:"Bhagavad Gita", a:"(anónimo)", c:"Espiritual"},
+  {id:"jalics",     q:"Ejercicios de contemplacion Franz Jalics", any:["ejercicios de contemplacion"],     none:[], t:"Ejercicios de contemplación", a:"Franz Jalics", c:"Espiritual"},
+
+  {id:"quetedetiene",q:"Que te detiene Timothy Clark",            any:["que te detiene"],                  none:[], t:"¿Qué te detiene?", a:"Timothy R. Clark", c:"Crecimiento"},
+  {id:"taylorswift",q:"No existe nada igual Taylor Swift",        any:["no existe nada igual"],            none:[], t:"No existe nada igual", a:"(estrategia detrás de Taylor Swift)", c:"Crecimiento"},
+  {id:"codigovend", q:"El codigo secreto del vendedor",           any:["codigo secreto del vendedor"],     none:[], t:"El código secreto del vendedor", a:"(sin autor en cubierta)", c:"Finanzas"},
+
+  {id:"sufrimiento",q:"Como transformar el sufrimiento en felicidad", any:["transformar el sufrimiento"],   none:[], t:"Cómo transformar el sufrimiento en felicidad", a:"(sin autor en cubierta)", c:"Espiritual"},
+  {id:"sabiduria",  q:"La liberacion de la sabiduria",            any:["liberacion de la sabiduria"],      none:[], t:"La liberación de la sabiduría", a:"(sin autor en cubierta)", c:"Espiritual"},
+  {id:"ahora",      q:"El poder del ahora Eckhart Tolle",         any:["poder del ahora"],                 none:[], t:"El poder del ahora", a:"Eckhart Tolle", c:"Espiritual"}
+];
+
+/* ---------- reels de Instagram: fuente única de las tarjetas ---------- */
+const IG = [
+  {n:"IG 1", u:"https://www.instagram.com/reel/DgQOPt1MB-z/", au:"@kaizen_rey_libros", tag:"Metafísica", m:"31 s · una sola recomendación",
+   b:["¿Quién eres tú y qué haces aquí? (El libro de iO) — Jesús Yanes"]},
+  {n:"IG 2", u:"https://www.instagram.com/reel/Dgv-7xJxVBH/", au:"@franvicunam", tag:"Crecimiento", m:"59 s · “estos 3 libros me cambiaron la forma de ver la vida”",
+   b:["Código poder — (sin autor en cubierta)","Controle su destino — Anthony Robbins","La ciencia de la felicidad — (sin autor en cubierta; lo escribió él)"]},
+  {n:"IG 3", u:"https://www.instagram.com/reel/DggIX_JsC2b/", au:"@kaizen_rey_libros", tag:"Metafísica", m:"38 s · “3 libros cortos para iniciarte en la ley de la atracción”",
+   b:["Pedro y la magia del pensamiento — (sin autor en cubierta)","Portal 11:11 — Florence Scovel Shinn","Tus órdenes — Neville Goddard"]},
+  {n:"IG 4", u:"https://www.instagram.com/reel/DgvTQcDtEiG/", au:"@diegosicrex", tag:"Crecimiento", m:"31 s · “libros 10/10 que todo hombre que quiere crecer debería leer”",
+   b:["Can’t Hurt Me (Nunca terminar) — David Goggins","Deep Work — Cal Newport","12 reglas para vivir — Jordan Peterson","Cartas de un estoico — Séneca","El conde de Montecristo — Alejandro Dumas"]},
+  {n:"IG 5", u:"https://www.instagram.com/reel/Ddcxvmbs99m/", au:"@pedro.castre", tag:"Finanzas", m:"1:35 · ranking de 10 libros de finanzas; el video repite una portada",
+   b:["Gana el juego del dinero — (sin autor en cubierta)","La psicología del dinero — Morgan Housel","Dinero: domina el juego — Tony Robbins","Los secretos de la mente millonaria — T. Harv Eker","La transformación total de su dinero — Dave Ramsey","El inversor inteligente — Benjamin Graham","Padre rico, padre pobre — Robert Kiyosaki","El millonario de la puerta de al lado — Thomas J. Stanley","Piense y hágase rico — Napoleon Hill"]},
+  {n:"IG 6", u:"https://www.instagram.com/reel/DgOE7IxMPdL/", au:"@kaizen_rey_libros", tag:"Crecimiento", m:"33 s · “5 libros que no vas a poder parar de leer”",
+   b:["El poder de tu mente subconsciente — Joseph Murphy","El juego de ganar dinero — P. T. Barnum","Lo único — Gary Keller y Jay Papasan","Has nacido para esto — George Raveling y Ryan Holiday"]},
+  {n:"IG 7", u:"https://www.instagram.com/reel/DgvQoWEoolV/", au:"@labibliotecadedavid", tag:"Distopía", m:"1:10 · “9 distopías, una por situación vital”; identifiqué 5 con portada legible",
+   b:["¿Sueñan los androides con ovejas eléctricas? (Blade Runner) — Philip K. Dick","Ensayo sobre la ceguera — José Saramago","El país de las últimas cosas — Paul Auster","Nunca me abandones — Kazuo Ishiguro","Sinsonte — Walter Tevis"]},
+  {n:"IG 8", u:"https://www.instagram.com/reel/DchK_Ytseje/", au:"@kaizen_rey_libros", tag:"Productividad", m:"57 s · “5 libros de productividad para dejar de procrastinar”; el video muestra 4",
+   b:["El niño que dejó de ser un desastre — (sin autor en cubierta)","La solución a la procrastinación — Timothy A. Pychyl","Gana tiempo, gana vida — Gema García","Hyperfocus — Chris Bailey"]},
+  {n:"IG 9", u:"https://www.instagram.com/reel/Dgxvhg5Cdwz/", au:"@libros_poderosos_oficial", tag:"Espiritual", m:"1:16 · “10 libros para cuestionarte todo”",
+   b:["Siddhartha — Hermann Hesse","Diálogos con el Señor de la Muerte — Osho","El hombre cero — David Deida","Autobiografía de un yogui — Paramahansa Yogananda","La práctica del bodisatva — Shantideva","Muchas vidas, muchos maestros — Brian Weiss","Sentir, soltar, sanar — (sin autor en cubierta)","Ingeniería interior — Sadhguru","Bhagavad Gita — (anónimo)","Ejercicios de contemplación — Franz Jalics"]},
+  {n:"IG 10", u:"https://www.instagram.com/reel/DgsF-wbCc5V/", au:"@omnivorus", tag:"Crecimiento", m:"2:12 · “5 libros que me cambiaron el año”; es contenido hecho con IA y el video muestra 3",
+   b:["¿Qué te detiene? — Timothy R. Clark","No existe nada igual — la estrategia detrás de Taylor Swift","El código secreto del vendedor — (sin autor en cubierta)"]},
+  {n:"IG 11", u:"https://www.instagram.com/reel/DgqB4k4tqht/", au:"@kaizen_rey_libros", tag:"Espiritual", m:"46 s · “3 libros para dejar de sobrepensar”",
+   b:["Cómo transformar el sufrimiento en felicidad — (sin autor en cubierta)","La liberación de la sabiduría — (sin autor en cubierta)","El poder del ahora — Eckhart Tolle"]}
 ];
 
 const ORDEN = [
@@ -497,7 +630,15 @@ const AUT = {
   weber:"weber", lear:"shakespeare", suntzu:"sun tzu|sunzi", o1984:"orwell", rebelion:"orwell", leviatan:"hobbes",
   extranjero:"camus", sofia:"gaarder", moscas:"golding", noches:"dostoievski|dostoyevski", bovary:"flaubert",
   gatsby:"fitzgerald", viejo:"hemingway", kundera:"kundera", demian:"hesse", macondo:"garcia marquez",
-  dalloway:"woolf", frank:"shelley", centeno:"salinger", deida:"deida", goggins:"goggins"
+  dalloway:"woolf", frank:"shelley", centeno:"salinger", deida:"deida", goggins:"goggins",
+  igio:"yanes", controle:"robbins", portal11:"scovel|shinn", tusordenes:"goddard", deepwork:"newport",
+  "12reglas":"peterson", cartaseno:"seneca", montecristo:"dumas", psicodinero:"housel", dinerorob:"robbins",
+  mentemill:"eker", ramsey:"ramsey", inversor:"graham", padrerico:"kiyosaki", millonariop:"stanley",
+  piensyhagase:"hill", subconsciente:"murphy", juegoganar:"barnum", lounico:"keller", hasnacido:"holiday|raveling",
+  androides:"dick", ceguera:"saramago", ultimascosas:"auster", nuncaaband:"ishiguro", sinsonte:"tevis",
+  pychyl:"pychyl", ganatiempo:"garcia", hyperfocus:"bailey", siddhartha:"hesse", oshomuerte:"osho",
+  hombrecero:"deida", yogui:"yogananda", bodisatva:"shantideva", weiss:"weiss", jalics:"jalics",
+  quetedetiene:"clark", ahora:"tolle"
 };
 
 /* ---------- estado ---------- */
@@ -521,9 +662,10 @@ async function jsonFetch(u){
 
 /* ---------- consulta de un título ---------- */
 async function check(d){
-  const u = `${API}/v2/consulta/pesquisa_geral/${rid()}?termo_pesquisa=${encodeURIComponent(d.q)}`
+  const url = t => `${API}/v2/consulta/pesquisa_geral/${rid()}?termo_pesquisa=${encodeURIComponent(t)}`
           + `&coluna_um=LIVRE&page=1&perPage=20&orderBy=obra&direction=C&fB=4`;
-  const j = await jsonFetch(u);
+  let j = await jsonFetch(url(d.q));
+  if (!j && d.any && d.any[0]) j = await jsonFetch(url(d.any[0]));   // el buscador falla con “título + autor”; reintenta solo con el título
   if (!j) return {s:"none"};
 
   const recs = (j.registros || []).filter(r=>{
@@ -606,10 +748,15 @@ async function sync(force){
   busy = false;
   if (fail === DATA.length){                     // no se pudo hablar con el catálogo
     dot.className = "dot";
-    txt.textContent = "No se pudo consultar BibloRed (sin conexión o el navegador bloqueó la consulta). Pulsa “Sincronizar ahora” para reintentar.";
+    txt.textContent = "No se pudo consultar BibloRed (sin conexión o el navegador bloqueó la consulta). Reintentando…";
     pr.textContent = "";
+    vlog("no hubo respuesta del catálogo; reintento programado", "warn");
+    window.__retry = (window.__retry || 0) + 1;
+    if (window.__retry <= 3) setTimeout(()=>sync(true), 15000 * window.__retry);
+    else txt.textContent = "No se pudo consultar BibloRed. Pulsa “Sincronizar ahora” cuando tengas conexión.";
     return;
   }
+  window.__retry = 0;
 
   STATE = results;
   const ts = Date.now();
@@ -620,6 +767,7 @@ async function sync(force){
     : `Datos de BibloRed al ${new Date(ts).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"})} · consultado ahora`;
   pr.textContent = "";
   paint(ts);
+  setTimeout(vigia, 1800);        // el vigía entra justo después de sincronizar
 }
 
 /* ---------- pintura ---------- */
@@ -691,6 +839,12 @@ function paint(ts){
   document.getElementById("stLoan").textContent = loan.length + extra.length;
   document.getElementById("stNone").textContent = none.length;
 
+  const fijos = new Set(["46cartas","deida","goggins","intermit","analectas","principe","nopiens","72prac","nino","quietud","ingenieria","liberacion","castells","dependencia"]);
+  const extraList = document.getElementById("extraList");
+  if (extraList) extraList.innerHTML = none.filter(d=>!fijos.has(d.id)).map(d=>
+    `<li>${d.t} — ${d.a} · <a href="https://www.buscalibre.com.co/libros/search?q=${encodeURIComponent(d.t)}" target="_blank" rel="noopener">Buscalibre</a></li>`
+  ).join("") || '<li style="color:var(--dim)">Nada pendiente.</li>';
+
   const when = ts ? new Date(ts).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"}) : "—";
   const txt = document.getElementById("synctxt");
   if (!busy && ts) txt.textContent = `Datos de BibloRed al ${when} · ${desde(ts)}`;
@@ -738,6 +892,142 @@ function update(){
   document.getElementById("pbar").style.width = p + "%";
 }
 
+/* ===================== VIGÍA: autocontrol no interactivo ===================== */
+/* Ciclo observar → decidir → actuar → verificar, sin chat.
+   1) Lee la pantalla y los datos y detecta incoherencias.
+   2) Reconsulta BibloRed una muestra (títulos frágiles + aleatorios) y corrige
+      lo que haya cambiado desde la última sincronización.
+   3) Repinta, arregla caché y reintenta si la red falló.
+   4) Si se define IA_URL, manda el informe y muestra el diagnóstico del modelo;
+      sin IA_URL funciona solo con reglas (la página es pública, no lleva claves). */
+const IA_URL = "";                       // ej: "https://mi-worker.dev/diag"  (POST informe -> {diagnostico, acciones})
+const VKEY = "pl-vigia-v1";
+let VLOG = [];
+try { VLOG = JSON.parse(localStorage.getItem(VKEY) || "[]"); } catch(e){ VLOG = []; }
+let VSTAT = { checks: 0, fixes: 0, disc: 0, ultima: 0, estado: "init", ia: "" };
+const lbl = s => ({disp:"disponible", loan:"prestado", reserved:"reservado", transit:"en tránsito", none:"no está"}[s] || s);
+
+function vlog(msg, kind){
+  VLOG.push({ t: Date.now(), msg, kind: kind || "info" });
+  if (VLOG.length > 40) VLOG.shift();
+  try { localStorage.setItem(VKEY, JSON.stringify(VLOG)); } catch(e){}
+  vui();
+}
+function vui(){
+  const dot = document.getElementById("vdot"), txt = document.getElementById("vtxt");
+  if (!dot || !txt) return;
+  const cls = VSTAT.estado === "ok" ? "ok" : VSTAT.estado === "bad" ? "bad" : VSTAT.estado === "fix" ? "warn" : "";
+  dot.className = "vdot " + cls;
+  txt.textContent = VSTAT.estado === "ok" ? "Vigía: datos comprobados"
+    : VSTAT.estado === "bad" ? "Vigía: revisar"
+    : VSTAT.estado === "fix" ? "Vigía: corrigiendo"
+    : "Vigía: comprobando…";
+  const sum = document.getElementById("vsum");
+  if (sum) {
+    const h = VSTAT.ultima ? new Date(VSTAT.ultima).toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"}) : "—";
+    sum.textContent = `${VSTAT.checks} comprobaciones · ${VSTAT.disc} discrepancias · ${VSTAT.fixes} correcciones · última ${h}`;
+  }
+  const list = document.getElementById("vlist");
+  if (list) list.innerHTML = VLOG.slice(-12).reverse().map(e =>
+    `<div class="vrow"><span class="vtime">${new Date(e.t).toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"})}</span>
+     <span class="vk ${e.kind}">${e.kind === "fix" ? "corregido" : e.kind === "warn" ? "aviso" : "ok"}</span> ${e.msg}</div>`).join("");
+  const ia = document.getElementById("via");
+  if (ia) { ia.textContent = VSTAT.ia || ""; ia.hidden = !VSTAT.ia; }
+}
+
+const pick = (arr, n) => arr.map(v => [Math.random(), v]).sort((a,b) => a[0]-b[0]).slice(0, n).map(x => x[1]);
+
+async function vigia(){
+  if (busy) return;
+  if (!Object.keys(STATE).length) { VSTAT.estado = "init"; vui(); return; }
+
+  const inc = [];
+  const disp  = DATA.filter(d => STATE[d.id]?.s === "disp");
+  const loan  = DATA.filter(d => STATE[d.id]?.s === "loan");
+  const extra = DATA.filter(d => ["reserved","transit"].includes(STATE[d.id]?.s));
+
+  // 1) coherencia entre datos y pantalla
+  const rowsDisp = document.querySelectorAll("#tbDisp tr").length;
+  const rowsLoan = document.querySelectorAll("#tbLoan tr").length;
+  if (rowsDisp !== Math.max(1, disp.length)) inc.push({k:"repintar", msg:`tabla de disponibles desalineada (${rowsDisp} filas / ${disp.length} títulos)`});
+  if (rowsLoan !== Math.max(1, loan.length + extra.length)) inc.push({k:"repintar", msg:`tabla de préstamos desalineada (${rowsLoan} / ${loan.length + extra.length})`});
+  if (document.getElementById("stDisp").textContent !== String(disp.length)) inc.push({k:"repintar", msg:"contador de disponibles desalineado"});
+  if (!document.querySelectorAll("#lista .item").length) inc.push({k:"repintar", msg:"orden de lectura vacío"});
+
+  const main = document.querySelector("main");
+  if (main && /undefined|NaN/.test(main.innerText)) inc.push({k:"repintar", msg:"texto roto en pantalla (undefined/NaN)"});
+
+  disp.forEach(d => {
+    const s = STATE[d.id];
+    if (!s.topo || !s.topo.length) inc.push({k:"datos", msg:`${d.t}: aparece disponible sin topográfico`});
+    if (!s.n) inc.push({k:"datos", msg:`${d.t}: aparece disponible sin ejemplares`});
+  });
+  Object.keys(STATE).forEach(id => { if (!DATA.some(d => d.id === id)) inc.push({k:"datos", msg:`título desconocido en los datos: ${id}`}); });
+
+  // 2) reconfirmar contra BibloRed: la primera pasada revisa TODOS los disponibles
+  //    (es la afirmación crítica) y luego una muestra de frágiles + aleatorios
+  const fragiles = disp.filter(d => (STATE[d.id].n || 0) <= 2);
+  const otros = DATA.filter(d => !disp.includes(d));
+  const muestra = VSTAT.checks === 0
+    ? [...disp, ...pick(otros, 3)]
+    : [...pick(fragiles, 3), ...pick(otros, 2)];
+  let disc = 0, corregidos = 0;
+  for (const d of muestra){
+    let r;
+    try { r = await check(d); }
+    catch(e){ vlog(`no se pudo reconfirmar ${d.t}`, "warn"); continue; }
+    VSTAT.checks++;
+    const old = STATE[d.id];
+    if (!old) continue;
+    if (r.s !== old.s){
+      disc++; corregidos++;
+      vlog(`${d.t} pasó de ${lbl(old.s)} a ${lbl(r.s)} · actualizado`, "fix");
+      STATE[d.id] = r;
+    } else if (r.s === "disp" && (r.topo[0] || "") !== (old.topo[0] || "")){
+      corregidos++;
+      vlog(`${d.t}: topográfico actualizado (${r.topo[0] || "—"})`, "fix");
+      STATE[d.id] = r;
+    }
+  }
+  VSTAT.disc += disc;
+
+  // 3) reparaciones
+  let fixes = 0;
+  if (corregidos){
+    const c = JSON.parse(localStorage.getItem(CACHE) || "null");
+    if (c){ c.data = STATE; c.ts = Date.now(); localStorage.setItem(CACHE, JSON.stringify(c)); }
+    paint(Date.now()); fixes++;
+  }
+  if (inc.some(i => i.k === "repintar")){
+    paint(Date.now()); fixes++;
+    vlog(inc.filter(i => i.k === "repintar").map(i => i.msg).join(" · ") + " · repintado", "fix");
+  }
+  inc.filter(i => i.k === "datos").forEach(i => vlog(i.msg, "warn"));
+
+  VSTAT.fixes += fixes;
+  VSTAT.ultima = Date.now();
+  VSTAT.estado = inc.length ? "bad" : (fixes ? "fix" : "ok");
+  vui();
+
+  // 4) capa de modelo (opcional)
+  if (IA_URL && (inc.length || disc)) await iaDiagnostico({ incidencias: inc, discrepancias: disc, muestra: muestra.length, resumen: VSTAT });
+}
+
+async function iaDiagnostico(informe){
+  try {
+    const r = await fetch(IA_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(informe) });
+    const j = await r.json();
+    VSTAT.ia = "IA: " + (j.diagnostico || j.respuesta || "sin diagnóstico");
+    const ok = Array.isArray(j.acciones) ? j.acciones : [];
+    if (ok.includes("resync")) { vlog("la IA pidió resincronizar", "fix"); sync(true); }
+    if (ok.includes("repintar")) paint(Date.now());
+    vui();
+  } catch(e){
+    VSTAT.ia = "IA: no disponible (" + (e.message || "error") + "); seguí con reglas";
+    vui();
+  }
+}
+
 /* ---------- arranque ---------- */
 document.getElementById("reset").addEventListener("click", ()=>{
   if(!confirm("¿Borrar las marcas de lectura?")) return;
@@ -745,8 +1035,32 @@ document.getElementById("reset").addEventListener("click", ()=>{
 });
 document.getElementById("syncBtn").addEventListener("click", ()=>sync(true));
 
+/* ---------- tarjetas de los reels de Instagram ---------- */
+(function(){
+  const g = document.getElementById("gridIG");
+  if (g) g.innerHTML = IG.map(r =>
+    `<article class="card">
+      <div class="reel-head"><h3>${r.n} · ${r.au}</h3><span class="tag">${r.tag}</span></div>
+      <div class="meta">${r.m} · <a href="${r.u}" target="_blank" rel="noopener">ver reel</a></div>
+      <ol class="reel">${r.b.map(x=>`<li>${x}</li>`).join("")}</ol>
+    </article>`).join("");
+  const st = document.getElementById("stTotal"), nt = document.getElementById("notaTotal"), h1 = document.getElementById("h1n");
+  if (st) st.textContent = DATA.length;
+  if (nt) nt.textContent = DATA.length;
+  if (h1) h1.textContent = DATA.length + " libros";
+})();
+
 paint(JSON.parse(localStorage.getItem(CACHE)||"null")?.ts);
 sync(false);
+
+document.getElementById("vigiaBtn").addEventListener("click", () => {
+  const p = document.getElementById("vigiaPanel"), b = document.getElementById("vigiaBtn");
+  p.hidden = !p.hidden;
+  b.setAttribute("aria-expanded", String(!p.hidden));
+});
+vui();
+setInterval(vigia, 20*60*1000);          // revalidación periódica
+setTimeout(vigia, 12000);                // primera pasada si el sync ya terminó
 </script>
 </body>
 </html>
